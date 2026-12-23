@@ -32,6 +32,14 @@ export function Seg<T extends string>({ value, options, onChange, label }: { val
   )
 }
 
+export type Speed = '1' | '2' | '5' | '20'
+export const SPEEDS: Speed[] = ['1', '2', '5', '20']
+/** Abspieltempo, gemeinsam für Zeitreise und Training gemerkt */
+export function useSpeed(): [Speed, (s: Speed) => void] {
+  const [speed, set] = useState<Speed>(() => SPEEDS.find((s) => s === localStorage.getItem('aktien.tempo')) ?? '1')
+  return [speed, (s) => { set(s); try { localStorage.setItem('aktien.tempo', s) } catch { /* Speicher voll: gilt nur für jetzt */ } }]
+}
+
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { if (!ref.current?.open) ref.current?.showModal() }, [])

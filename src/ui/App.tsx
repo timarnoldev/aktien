@@ -1,11 +1,11 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { DAY } from '../lib/engine'
 import { dateLong, dateTime, eur, eurS, kindLabel, productName } from '../lib/format'
 import { announce, stepReplay } from '../lib/market'
 import { getActive, setRecap, toast, useAccount, useRecap, useRoot, useToasts } from '../lib/state'
 import type { Account } from '../lib/types'
 import { Asset } from './Asset'
-import { Delta, Icon, Sheet } from './bits'
+import { Delta, Icon, Sheet, SPEEDS, useSpeed } from './bits'
 import { Depot } from './Depot'
 import { History } from './History'
 import { Market } from './Market'
@@ -60,6 +60,9 @@ function Welcome() {
 function TimeBar({ account }: { account: Account }) {
   const [playing, setPlaying] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [speed, setSpeed] = useSpeed()
+  const tempo = useRef(speed)
+  tempo.current = speed
   const step = async (days: number) => {
     const a = getActive()
     if (a?.mode !== 'replay') return false
@@ -75,7 +78,7 @@ function TimeBar({ account }: { account: Account }) {
     let on = true
     void (async () => {
       while (on) {
-        const [ok] = await Promise.all([step(1), new Promise((r) => setTimeout(r, 650))])
+        const [ok] = await Promise.all([step(1), new Promise((r) => setTimeout(r, 650 / Number(tempo.current)))])
         if (!ok) { if (on) setPlaying(false); return }
       }
     })()
@@ -86,8 +89,10 @@ function TimeBar({ account }: { account: Account }) {
     <div className="timebar" role="group" aria-label="Zeitreise steuern">
       <time dateTime={new Date(account.simTime! - DAY).toISOString().slice(0, 10)}>{dateLong(account.simTime! - DAY)}</time>
       <button type="button" className="icon" aria-label={playing ? 'Anhalten' : 'Abspielen'} onClick={() => setPlaying(!playing)}><Icon name={playing ? 'pause' : 'play'} fill={!playing} /></button>
-      {([['Tag', 1], ['Woche', 7], ['Monat', 30]] as const).map(([l, d]) => (
-        <button key={l} type="button" disabled={playing || busy} onClick={() => jump(d)} aria-label={`Einen ${l} weiter`.replace('Einen Woche', 'Eine Woche')}>+1 {l}</button>
+      {playing ? SPEEDS.map((s) => (
+        <button key={s} type="button" className="speed" aria-pressed={s === speed} aria-label={`Tempo ${s}-fach`} onClick={() => setSpeed(s)}>×{s}</button>
+      )) : ([['Tag', 1], ['Woche', 7], ['Monat', 30]] as const).map(([l, d]) => (
+        <button key={l} type="button" disabled={busy} onClick={() => jump(d)} aria-label={`Einen ${l} weiter`.replace('Einen Woche', 'Eine Woche')}>+1 {l}</button>
       ))}
     </div>
   )

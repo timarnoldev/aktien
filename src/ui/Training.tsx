@@ -5,7 +5,7 @@ import { date, eur, eurS, pct } from '../lib/format'
 import { fetchChart, type ChartData } from '../lib/market'
 import { getRoot, setRoot, TRAINING0, useRoot } from '../lib/state'
 import type { Account, Bar, Instrument, Side } from '../lib/types'
-import { Delta, Icon, Row, Seg } from './bits'
+import { Delta, Icon, Row, Seg, SPEEDS, useSpeed } from './bits'
 import { PriceChart } from './Chart'
 
 const SHOWN = 120
@@ -44,6 +44,7 @@ export function Training() {
   const [i, setI] = useState(0)
   const [lev, setLev] = useState<'1' | '2' | '5' | '10'>('1')
   const [play, setPlay] = useState(false)
+  const [speed, setSpeed] = useSpeed()
   const [error, setError] = useState('')
   const [msg, setMsg] = useState('')
   const scored = useRef(false)
@@ -87,7 +88,7 @@ export function Training() {
     setAcc(r.account)
     setI(i + 1)
   }, [round, acc, i])
-  useEffect(() => { if (play) { const t = setTimeout(step, 450); return () => clearTimeout(t) } }, [play, step])
+  useEffect(() => { if (play) { const t = setTimeout(step, 450 / Number(speed)); return () => clearTimeout(t) } }, [play, step, speed])
 
   const trade = (side: Side | 0) => {
     if (!acc || done) return
@@ -133,6 +134,7 @@ export function Training() {
             <button type="button" className="btn" disabled={!round || play} onClick={step}>Nächster Tag</button>
             <button type="button" className="btn icon" disabled={!round} aria-label={play ? 'Anhalten' : 'Abspielen'} onClick={() => setPlay(!play)}><Icon name={play ? 'pause' : 'play'} fill={!play} /></button>
           </div>
+          <Seg label="Abspieltempo" value={speed} onChange={setSpeed} options={SPEEDS.map((id) => ({ id, label: `Tempo ×${id}` }))} />
         </div>}
       </>}
       <section><h2>Deine Bilanz</h2>

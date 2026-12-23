@@ -270,7 +270,8 @@ export async function stepReplay(a: Account, target: number): Promise<Trade[]> {
   if (!cur || cur.simTime !== a.simTime) return []
   const r = advance(cur, Object.fromEntries(syms.map((s, i) => [s, f[i]])), Object.fromEntries(fx.map((c, i) => [c, x[i]])), target)
   r.account.simTime = target
-  putAccount(r.account)
+  // Beim schnellen Abspielen nicht jeden ereignislosen Tag einzeln sichern
+  putAccount(r.account, r.events.length > 0)
   return r.events
 }
 

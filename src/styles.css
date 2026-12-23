@@ -101,6 +101,7 @@ summary { min-height: 44px; display: flex; align-items: center; font-weight: 600
 .timebar { position: fixed; z-index: 4; inset: auto 0 var(--nav); display: flex; align-items: center; gap: 4px; min-height: 60px; padding: 6px 12px; background: var(--replay); color: var(--on); }
 .timebar time { flex: 1; font-size: .86rem; line-height: 1.2; font-weight: 650; min-width: 0; }
 .timebar button:not(.icon) { min-height: 44px; border: 1px solid color-mix(in srgb, var(--on) 45%, transparent); border-radius: 6px; background: none; padding: 0 8px; font-size: .82rem; font-weight: 600; white-space: nowrap; }
+.timebar .speed { min-width: 46px; } .timebar .speed[aria-pressed='true'] { background: var(--on); color: var(--replay); }
 .timebar :focus-visible { outline-color: var(--on); }
 
 .sheet { margin: auto auto 0; width: 100%; max-width: 560px; max-height: 92dvh; border: 0; padding: 0; background: var(--bg); color: var(--ink); border-radius: 14px 14px 0 0; overflow-y: auto; overscroll-behavior: contain; }
